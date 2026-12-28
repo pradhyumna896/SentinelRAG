@@ -4,10 +4,13 @@ version = "0.1.0"
 description = "Self-hosted AI security analyst on Kubernetes using RAG over CVE, MITRE ATT&CK, and logs."
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.115,<1.0",
+    "httpx>=0.27,<1.0",
     "pydantic>=2.7,<3.0",
     "pydantic-settings>=2.2,<3.0",
     "qdrant-client>=1.12,<2.0",
     "sentence-transformers>=3.0,<4.0",
+    "uvicorn[standard]>=0.32,<1.0",
 ]
 
 [project.optional-dependencies]

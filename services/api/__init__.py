@@ -1,0 +1,1 @@
+"""SentinelRAG FastAPI service package."""
