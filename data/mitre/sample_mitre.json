@@ -1,0 +1,23 @@
+[
+  {
+    "id": "T1110",
+    "name": "Brute Force",
+    "tactic": "Credential Access",
+    "description": "Adversaries may use brute force techniques to gain access to accounts when passwords are unknown or when password hashes are obtained. Common indicators include repeated failed SSH authentication attempts from single or distributed IPs.",
+    "mitigation": "Enforce key-based SSH authentication, disable root password login, rate-limit with fail2ban, and enable MFA."
+  },
+  {
+    "id": "T1190",
+    "name": "Exploit Public-Facing Application",
+    "tactic": "Initial Access",
+    "description": "Adversaries may attempt to exploit a weakness in an Internet-facing host or system such as a web server (e.g., nginx, Apache) to initially access a network.",
+    "mitigation": "Keep public-facing services patched, use a WAF, and isolate workloads with least-privilege network policies."
+  },
+  {
+    "id": "T1078",
+    "name": "Valid Accounts",
+    "tactic": "Defense Evasion / Persistence / Initial Access",
+    "description": "Adversaries may obtain and abuse credentials of existing accounts as a means of gaining Initial Access, Persistence, Privilege Escalation, or Defense Evasion.",
+    "mitigation": "Monitor anomalous login times/geolocations, rotate credentials, and apply least-privilege RBAC."
+  }
+]

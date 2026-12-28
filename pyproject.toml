@@ -1,0 +1,28 @@
+[project]
+name = "sentinelrag"
+version = "0.1.0"
+description = "Self-hosted AI security analyst on Kubernetes using RAG over CVE, MITRE ATT&CK, and logs."
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.7,<3.0",
+    "pydantic-settings>=2.2,<3.0",
+    "qdrant-client>=1.12,<2.0",
+    "sentence-transformers>=3.0,<4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0,<9.0",
+    "ruff>=0.6,<1.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["services*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

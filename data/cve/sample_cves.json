@@ -1,0 +1,38 @@
+[
+  {
+    "id": "CVE-2021-23017",
+    "product": "nginx",
+    "affected_versions": "0.6.18 - 1.20.0 (including 1.18.x)",
+    "severity": "HIGH",
+    "cvss": 7.7,
+    "summary": "A security issue in nginx resolver allows an attacker who is able to forge UDP packets from the DNS server to cause 1-byte memory overwrite, resulting in worker process crash or potential remote code execution.",
+    "remediation": "Upgrade nginx to 1.20.1+ or 1.21.0+, or apply the official resolver patch."
+  },
+  {
+    "id": "CVE-2021-3618",
+    "product": "nginx",
+    "affected_versions": "1.18.0 and earlier",
+    "severity": "MEDIUM",
+    "cvss": 5.9,
+    "summary": "ALPACA attack: TLS servers implementing different protocols (such as nginx mail proxy / HTTP) with compatible certificates can be abused for cross-protocol request redirection.",
+    "remediation": "Upgrade nginx, enforce ALPN/SNI validation, and separate certificates per protocol."
+  },
+  {
+    "id": "CVE-2024-6387",
+    "product": "openssh",
+    "affected_versions": "8.5p1 - 9.7p1 (regreSSHion)",
+    "severity": "HIGH",
+    "cvss": 8.1,
+    "summary": "Signal handler race condition in OpenSSH sshd on glibc-based Linux systems allows unauthenticated remote code execution as root.",
+    "remediation": "Upgrade OpenSSH to 9.8p1 or later, or set LoginGraceTime 0 as a temporary mitigation (note: exposes to connection exhaustion)."
+  },
+  {
+    "id": "CVE-2023-38408",
+    "product": "openssh",
+    "affected_versions": "before 9.3p2",
+    "severity": "CRITICAL",
+    "cvss": 9.8,
+    "summary": "PKCS#11 feature in ssh-agent allows remote code execution when agent forwarding is used to an untrusted host.",
+    "remediation": "Upgrade OpenSSH to 9.3p2+ and avoid ssh-agent forwarding to untrusted servers."
+  }
+]
