@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinelrag-ollama
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sentinelrag-ollama
+  template:
+    metadata:
+      labels:
+        app: sentinelrag-ollama
+    spec:
+      containers:
+        - name: ollama
+          image: {{ .Values.ollama.image }}
+          ports:
+            - containerPort: {{ .Values.ollama.port }}
+          resources:
+            {{- toYaml .Values.ollama.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinelrag-ollama
+spec:
+  selector:
+    app: sentinelrag-ollama
+  ports:
+    - port: {{ .Values.ollama.port }}
+      targetPort: {{ .Values.ollama.port }}

@@ -1,0 +1,73 @@
+namespace: sentinelrag
+
+config:
+  ollamaModel: "llama3.2:3b"
+  embeddingModel: "BAAI/bge-small-en-v1.5"
+  qdrantCollection: "sentinel_knowledge"
+  ragTopK: "4"
+  ragMinScore: "0.45"
+
+secrets:
+  # Override at install time: --set secrets.apiAuthToken="your-token"
+  apiAuthToken: ""
+
+qdrant:
+  image: qdrant/qdrant:v1.12.5
+  port: 6333
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+
+ollama:
+  image: ollama/ollama:0.5.7
+  port: 11434
+  resources:
+    requests:
+      cpu: 500m
+      memory: 2Gi
+    limits:
+      cpu: 2000m
+      memory: 6Gi
+
+api:
+  image: sentinelrag-api:0.5.0
+  imagePullPolicy: IfNotPresent
+  replicas: 1
+  port: 8000
+  nodePort: 30080
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+
+ui:
+  image: sentinelrag-ui:0.5.0
+  imagePullPolicy: IfNotPresent
+  replicas: 1
+  port: 8501
+  nodePort: 30851
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+ingestor:
+  image: sentinelrag-ingestor:0.5.0
+  imagePullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 2Gi

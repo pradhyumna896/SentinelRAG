@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentinelrag-qdrant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sentinelrag-qdrant
+  template:
+    metadata:
+      labels:
+        app: sentinelrag-qdrant
+    spec:
+      containers:
+        - name: qdrant
+          image: {{ .Values.qdrant.image }}
+          ports:
+            - containerPort: {{ .Values.qdrant.port }}
+          resources:
+            {{- toYaml .Values.qdrant.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sentinelrag-qdrant
+spec:
+  selector:
+    app: sentinelrag-qdrant
+  ports:
+    - port: {{ .Values.qdrant.port }}
+      targetPort: {{ .Values.qdrant.port }}

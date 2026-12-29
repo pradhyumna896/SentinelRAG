@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sentinelrag-config
+data:
+  OLLAMA_BASE_URL: "http://sentinelrag-ollama:{{ .Values.ollama.port }}"
+  OLLAMA_MODEL: {{ .Values.config.ollamaModel | quote }}
+  EMBEDDING_MODEL: {{ .Values.config.embeddingModel | quote }}
+  QDRANT_URL: "http://sentinelrag-qdrant:{{ .Values.qdrant.port }}"
+  QDRANT_COLLECTION: {{ .Values.config.qdrantCollection | quote }}
+  RAG_TOP_K: {{ .Values.config.ragTopK | quote }}
+  RAG_MIN_SCORE: {{ .Values.config.ragMinScore | quote }}
+  API_BASE_URL: "http://sentinelrag-api:{{ .Values.api.port }}"

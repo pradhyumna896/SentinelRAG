@@ -1,4 +1,4 @@
-.PHONY: setup test lint demo-phase1 api ui compose-up compose-down qdrant-up qdrant-down
+.PHONY: setup test lint demo-phase1 api ui compose-up compose-down kind-up kind-down helm-lint helm-install qdrant-up qdrant-down
 
 PYTHON ?= python
 
@@ -25,6 +25,18 @@ compose-up:
 
 compose-down:
 	docker compose -f deploy/compose/docker-compose.yml down
+
+kind-up:
+	kind create cluster --config deploy/helm/kind-config.yaml
+
+kind-down:
+	kind delete cluster --name sentinelrag
+
+helm-lint:
+	helm lint deploy/helm/sentinelrag
+
+helm-install:
+	helm upgrade --install sentinelrag deploy/helm/sentinelrag --namespace sentinelrag --create-namespace
 
 qdrant-up:
 	docker compose -f deploy/compose/docker-compose.yml up -d qdrant
