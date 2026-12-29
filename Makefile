@@ -1,4 +1,4 @@
-.PHONY: setup test lint demo-phase1 api qdrant-up qdrant-down
+.PHONY: setup test lint demo-phase1 api ui compose-up compose-down qdrant-up qdrant-down
 
 PYTHON ?= python
 
@@ -16,6 +16,15 @@ demo-phase1:
 
 api:
 	$(PYTHON) -m uvicorn services.api.main:app --host 127.0.0.1 --port 8000
+
+ui:
+	$(PYTHON) -m streamlit run services/ui/app.py --server.port 8501
+
+compose-up:
+	docker compose -f deploy/compose/docker-compose.yml up -d --build
+
+compose-down:
+	docker compose -f deploy/compose/docker-compose.yml down
 
 qdrant-up:
 	docker compose -f deploy/compose/docker-compose.yml up -d qdrant

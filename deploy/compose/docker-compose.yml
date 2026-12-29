@@ -7,8 +7,79 @@ services:
       - "6333:6333"
     volumes:
       - qdrant_storage:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/6333'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     security_opt:
       - no-new-privileges:true
+    mem_limit: 1g
+
+  ollama:
+    image: ollama/ollama:0.5.7
+    container_name: sentinelrag-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_storage:/root/.ollama
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 6g
+
+  ingestor:
+    build:
+      context: ../..
+      dockerfile: services/ingestor/Dockerfile
+    container_name: sentinelrag-ingestor
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 2g
+    restart: "no"
+
+  api:
+    build:
+      context: ../..
+      dockerfile: services/api/Dockerfile
+    container_name: sentinelrag-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 2g
+
+  ui:
+    build:
+      context: ../..
+      dockerfile: services/ui/Dockerfile
+    container_name: sentinelrag-ui
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    environment:
+      API_BASE_URL: http://api:8000
+    depends_on:
+      - api
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
 
 volumes:
   qdrant_storage:
+  ollama_storage:
