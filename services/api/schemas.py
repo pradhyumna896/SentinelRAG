@@ -20,6 +20,7 @@ class QueryResponse(BaseModel):
     answer: str
     citations: list[str] = Field(default_factory=list)
     sources: list[RetrievedChunk] = Field(default_factory=list)
+    route: str | None = None
     model: str | None = None
     refusal_reason: str | None = None
 

@@ -6,9 +6,9 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 
+from services.agent.graph import build_agent_graph
 from services.api.config import ApiSettings
 from services.api.llm_client import OllamaClient, OllamaError
-from services.api.prompting import build_rag_messages
 from services.api.schemas import HealthResponse, QueryRequest, QueryResponse
 from services.ingestor.rag_store import RagStore
 
@@ -53,23 +53,10 @@ async def query_security_analyst(
     rag_store: Annotated[RagStore, Depends(get_rag_store)],
     ollama_client: Annotated[OllamaClient, Depends(get_ollama_client)],
 ) -> QueryResponse:
-    """Answer a security question using confidence-gated RAG and local Ollama."""
-    retrieval = rag_store.retrieve(body.question, top_k=body.top_k)
-
-    if not retrieval.grounded:
-        return QueryResponse(
-            question=body.question,
-            grounded=False,
-            answer=retrieval.refusal_reason or "Insufficient grounded evidence to answer.",
-            citations=[],
-            sources=[],
-            model=None,
-            refusal_reason=retrieval.refusal_reason,
-        )
-
-    messages = build_rag_messages(body.question, retrieval.chunks)
+    """Answer a security question using the LangGraph agent and confidence-gated RAG."""
+    agent = build_agent_graph(rag_store=rag_store, ollama_client=ollama_client)
     try:
-        answer = await ollama_client.chat(messages)
+        result = await agent.ainvoke({"question": body.question, "top_k": body.top_k})
     except OllamaError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -78,9 +65,11 @@ async def query_security_analyst(
 
     return QueryResponse(
         question=body.question,
-        grounded=True,
-        answer=answer,
-        citations=retrieval.citations,
-        sources=retrieval.chunks,
-        model=ollama_client.settings.ollama_model,
+        grounded=bool(result.get("grounded", False)),
+        answer=str(result.get("answer", "")),
+        citations=list(result.get("citations", [])),
+        sources=list(result.get("sources", [])),
+        route=result.get("route"),
+        model=result.get("model"),
+        refusal_reason=result.get("refusal_reason"),
     )
