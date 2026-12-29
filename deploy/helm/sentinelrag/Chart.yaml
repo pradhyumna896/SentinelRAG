@@ -1,0 +1,6 @@
+apiVersion: v2
+name: sentinelrag
+description: Self-hosted AI security analyst on Kubernetes using RAG over CVE, MITRE ATT&CK, and logs.
+type: application
+version: 0.5.0
+appVersion: "0.5.0"
