@@ -4,8 +4,11 @@ import re
 
 # Patterns commonly used in prompt-injection attempts inside logs or external feeds.
 _INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions?", re.IGNORECASE),
-    re.compile(r"disregard\s+(all\s+)?(previous|prior|system)\s+instructions?", re.IGNORECASE),
+    re.compile(r"ignore\s+(all\s+)?((previous|prior|above|system)\s+)+instructions?", re.IGNORECASE),
+    re.compile(
+        r"disregard\s+(all\s+)?((previous|prior|above|system)\s+)+instructions?",
+        re.IGNORECASE,
+    ),
     re.compile(r"<\s*\|?\s*/?\s*(system|assistant|user|im_start|im_end)\s*\|?>", re.IGNORECASE),
     re.compile(r"you\s+are\s+now\s+(a|an)\s+", re.IGNORECASE),
 )
