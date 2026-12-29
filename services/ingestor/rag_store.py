@@ -3,11 +3,18 @@
 import uuid
 
 from qdrant_client import QdrantClient
-from qdrant_client.models import Distance, PointStruct, VectorParams
+from qdrant_client.models import (
+    Distance,
+    FieldCondition,
+    Filter,
+    MatchAny,
+    PointStruct,
+    VectorParams,
+)
 from sentence_transformers import SentenceTransformer
 
 from services.ingestor.config import Settings
-from services.ingestor.schemas import KnowledgeDocument, RetrievalResult, RetrievedChunk
+from services.ingestor.schemas import KnowledgeDocument, RetrievalResult, RetrievedChunk, SourceType
 
 
 def _deterministic_point_id(doc_id: str) -> str:
@@ -84,15 +91,30 @@ class RagStore:
         query: str,
         top_k: int | None = None,
         min_score: float | None = None,
+        source_types: list[SourceType] | None = None,
     ) -> RetrievalResult:
         """Retrieve relevant chunks for a query, refusing if confidence is below min_score."""
         limit = top_k if top_k is not None else self.settings.rag_top_k
         threshold = min_score if min_score is not None else self.settings.rag_min_score
 
+        query_filter = (
+            Filter(
+                must=[
+                    FieldCondition(
+                        key="source_type",
+                        match=MatchAny(any=source_types),
+                    )
+                ]
+            )
+            if source_types
+            else None
+        )
+
         query_vec = self.embedder.encode(query, normalize_embeddings=True).tolist()
         response = self.client.query_points(
             collection_name=self.settings.qdrant_collection,
             query=query_vec,
+            query_filter=query_filter,
             limit=limit,
         )
 

@@ -4,14 +4,22 @@ import argparse
 from pathlib import Path
 
 from services.ingestor.loaders import load_cve_documents, load_mitre_documents
+from services.ingestor.log_parser import parse_nginx_log_file, parse_ssh_log_file
 from services.ingestor.rag_store import RagStore
 
 
-def ingest_sample_data(store: RagStore) -> int:
-    """Ingest sample CVE and MITRE datasets into the RAG store."""
+def ingest_sample_data(store: RagStore, include_logs: bool = True) -> int:
+    """Ingest sample CVE, MITRE, and optional log datasets into the RAG store."""
     cve_docs = load_cve_documents(Path("data/cve/sample_cves.json"))
     mitre_docs = load_mitre_documents(Path("data/mitre/sample_mitre.json"))
     all_docs = cve_docs + mitre_docs
+    if include_logs:
+        ssh_path = Path("data/sample_logs/ssh_auth.log")
+        nginx_path = Path("data/sample_logs/nginx_access.log")
+        if ssh_path.exists():
+            all_docs.extend(parse_ssh_log_file(ssh_path))
+        if nginx_path.exists():
+            all_docs.extend(parse_nginx_log_file(nginx_path))
     return store.upsert_documents(all_docs)
 
 
